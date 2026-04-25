@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1A1A1A">
+<title>Chemin de contrôle — Fugazzi Pizza Presto</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#00B5A8;--teal-dark:#008C82;--teal-light:#E0F7F5;--yellow:#F5C800;--yellow-light:#FFFBE0;--dark:#1A1A1A;--grey:#F4F4F4;--mid:#888;--radius:16px;--shadow:0 2px 16px rgba(0,181,168,.12);--green:#28a745;--red:#dc3545}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:#F0FAF9;min-height:100vh;padding-bottom:80px}
+/* HEADER */
+.app-header{background:var(--dark);padding-top:env(safe-area-inset-top,0);position:sticky;top:0;z-index:50}
+.header-inner{padding:14px 20px 10px;text-align:center;position:relative;overflow:hidden}
+.header-inner::before{content:'';position:absolute;top:-30px;left:-30px;width:120px;height:120px;border-radius:50%;background:var(--teal);opacity:.12}
+.header-inner::after{content:'';position:absolute;bottom:-20px;right:-20px;width:90px;height:90px;border-radius:50%;background:var(--yellow);opacity:.15}
+.header-inner h1{font-family:'Black Han Sans',sans-serif;font-size:20px;color:var(--yellow);letter-spacing:2px;text-transform:uppercase;position:relative}
+.header-inner p{font-size:10px;color:var(--teal);margin-top:2px;letter-spacing:1px;font-weight:700;text-transform:uppercase;position:relative}
+/* PROGRESS */
+.prog-block{background:var(--dark);padding:0 16px 10px}
+.prog-wrap{background:rgba(255,255,255,.15);border-radius:99px;height:6px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--yellow));border-radius:99px;width:0%;transition:width .4s}
+.prog-label{text-align:center;font-size:11px;font-weight:800;color:rgba(255,255,255,.7);margin-top:4px}
+/* STEP INDICATOR */
+.step-indicator{background:var(--dark);padding:0 16px 10px;display:flex;align-items:center;justify-content:center;gap:6px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s;flex-shrink:0}
+.step-dot.active{background:var(--teal);width:24px;border-radius:4px}
+.step-dot.done{background:var(--green)}
+.step-label{font-size:11px;font-weight:800;color:rgba(255,255,255,.5);margin-left:4px}
+/* INFO */
+.info-block{margin:14px 14px 0;background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);border-top:4px solid var(--teal)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-field label{font-size:10px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+.info-field input{width:100%;border:2px solid #E0F7F5;border-radius:10px;padding:10px 12px;font-size:15px;font-family:'Nunito',sans-serif;color:var(--dark);background:var(--teal-light);outline:none;transition:border-color .2s}
+.info-field input:focus{border-color:var(--teal);background:#fff}
+.info-field.full{grid-column:1/-1}
+/* SECTIONS */
+.section{margin:14px 14px 0;display:none}
+.section.visible{display:block}
+.section-header{background:var(--yellow);border-radius:var(--radius) var(--radius) 0 0;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.section-number{background:var(--dark);color:var(--yellow);font-family:'Black Han Sans',sans-serif;font-size:15px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.section-title{font-family:'Black Han Sans',sans-serif;font-size:16px;color:var(--dark);letter-spacing:1px;text-transform:uppercase;line-height:1.2}
+.section-optional{font-size:11px;font-family:'Nunito',sans-serif;font-weight:700;opacity:.6;text-transform:none;letter-spacing:0}
+.section-body{background:#fff;border-radius:0 0 var(--radius) var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+/* ITEMS */
+.check-item{padding:16px 16px 14px;border-bottom:1px solid #F0FAF9}
+.check-item:last-child{border-bottom:none}
+.check-item:nth-child(even){background:#FAFEFE}
+.item-label{font-size:15px;font-weight:800;color:var(--dark);margin-bottom:12px;line-height:1.4}
+.item-hint{font-size:12px;color:var(--mid);font-weight:600;margin-top:-8px;margin-bottom:12px;line-height:1.4}
+.check-row{display:flex;gap:10px}
+.btn-check{flex:1;padding:14px 8px;border-radius:12px;border:2px solid #E0E0E0;background:var(--grey);font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;color:#999;cursor:pointer;transition:all .18s;text-align:center;user-select:none}
+.btn-check.conforme.active{background:#D4EDDA;border-color:var(--green);color:#155724}
+.btn-check.non-conforme.active{background:#F8D7DA;border-color:var(--red);color:#721c24}
+.nc-extras{display:none;margin-top:12px;gap:8px;flex-direction:column}
+.nc-extras.visible{display:flex}
+.nc-extras input[type=text]{width:100%;border:2px solid #FFE8A3;border-radius:10px;padding:10px 12px;font-size:14px;font-family:'Nunito',sans-serif;color:var(--dark);background:var(--yellow-light);outline:none}
+.btn-photo{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border-radius:10px;border:2px dashed var(--red);background:#FFF5F5;color:var(--red);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer}
+.btn-photo input[type=file]{display:none}
+.photo-previews{display:flex;flex-wrap:wrap;gap:8px}
+.photo-thumb{position:relative;width:72px;height:72px}
+.photo-thumb img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:2px solid var(--red)}
+.photo-thumb .del-photo{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:900}
+/* REMINDER */
+.reminder-block{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;background:var(--yellow-light);border-top:1px solid #F0FAF9}
+.reminder-icon{font-size:20px;flex-shrink:0}
+.reminder-block div{font-size:13px;font-weight:700;color:#7a5c00;line-height:1.5}
+.reminder-block strong{font-weight:900;color:#4a3c00}
+/* NAV BUTTONS */
+.nav-btns{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:rgba(240,250,249,.95);backdrop-filter:blur(10px);border-top:1px solid rgba(0,181,168,.2);z-index:40}
+.btn-prev{flex:1;padding:15px;border-radius:var(--radius);border:none;font-family:'Black Han Sans',sans-serif;font-size:15px;letter-spacing:1px;cursor:pointer;background:var(--grey);color:var(--mid);transition:all .18s}
+.btn-prev:disabled{opacity:.3}
+.btn-next{flex:2;padding:15px;border-radius:var(--radius);border:none;font-family:'Black Han Sans',sans-serif;font-size:15px;letter-spacing:1px;cursor:pointer;background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(0,181,168,.3);transition:all .18s}
+.btn-next.yellow{background:var(--yellow);color:var(--dark);box-shadow:0 4px 14px rgba(245,200,0,.3)}
+/* SECTION PROGRESS */
+.section-progress{font-size:11px;font-weight:800;color:var(--teal-dark);text-align:right;padding:6px 16px 0;opacity:.7}
+/* SCORE */
+#scoreBlock{display:none;margin:14px 14px 0;border-radius:var(--radius);padding:20px;text-align:center}
+#scorePct{font-family:'Black Han Sans',sans-serif;font-size:52px;margin-bottom:8px}
+#scoreMsg{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;line-height:1.6}
+/* PLAN */
+.plan-section{margin:14px 14px 0}
+.plan-section .section-header{background:var(--teal)}
+.plan-section .section-number{background:var(--dark);color:var(--teal);font-size:18px}
+.plan-section .section-title{color:#fff}
+.plan-section .section-body{padding:16px}
+.plan-section textarea{width:100%;border:2px solid #E0F7F5;border-radius:10px;padding:12px;font-size:14px;font-family:'Nunito',sans-serif;color:var(--dark);background:var(--teal-light);outline:none;min-height:100px;resize:vertical}
+/* ACTION BUTTONS */
+.action-btns{display:flex;gap:10px;margin:14px 14px 100px}
+.btn-email{flex:1;background:var(--yellow);color:var(--dark);border:none;border-radius:var(--radius);padding:16px;font-family:'Black Han Sans',sans-serif;font-size:15px;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 14px rgba(245,200,0,.3)}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:24px 20px calc(env(safe-area-inset-bottom,0px) + 36px);width:100%;max-width:600px;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h2{font-family:'Black Han Sans',sans-serif;font-size:18px;color:var(--dark);margin-bottom:4px}
+.modal .modal-sub{font-size:12px;color:var(--mid);font-weight:700;margin-bottom:12px}
+.recap-box{background:#F4F4F4;border-radius:12px;padding:12px;margin-bottom:12px;max-height:220px;overflow-y:auto;font-size:12px;color:#333;line-height:1.6;white-space:pre-wrap;font-family:monospace}
+.modal label{font-size:10px;font-weight:800;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;margin-top:12px}
+.modal input{width:100%;border:2px solid #E0F7F5;border-radius:10px;padding:12px;font-size:15px;font-family:'Nunito',sans-serif;color:var(--dark);background:var(--teal-light);outline:none}
+.modal-btns{display:flex;gap:10px;margin-top:16px}
+.btn-send{flex:1;background:var(--teal);color:#fff;border:none;border-radius:12px;padding:15px;font-family:'Black Han Sans',sans-serif;font-size:15px;cursor:pointer}
+.btn-cancel{background:var(--grey);color:var(--mid);border:none;border-radius:12px;padding:15px 20px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer}
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#fff;padding:12px 24px;border-radius:99px;font-size:13px;font-weight:800;font-family:'Nunito',sans-serif;z-index:200;transition:transform .3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media print{
+  body{background:#fff;padding-bottom:0}
+  .nav-btns,.action-btns,.modal-overlay,.btn-photo,.toast,.prog-block,.step-indicator{display:none!important}
+  .section{display:block!important;margin:8px 8px 0}
+  .info-block{margin:8px 8px 0}
+  .btn-check{border:1.5px solid #ccc!important;background:#fff!important;color:#333!important}
+  .btn-check.active.conforme{background:#D4EDDA!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .btn-check.active.non-conforme{background:#F8D7DA!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .section-header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #scoreBlock,#planSection{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-inner">
+    <h1>Chemin de contrôle</h1>
+    <p>Fugazzi Pizza Presto</p>
+  </div>
+  <div class="prog-block">
+    <div class="prog-wrap"><div class="prog-fill" id="progressFill"></div></div>
+    <div class="prog-label" id="progressLabel">0 / 0 points vérifiés</div>
+  </div>
+  <div class="step-indicator" id="stepIndicator"></div>
+</div>
+
+<!-- SECTION 0: INFO -->
+
+<div class="section visible" id="sec-0">
+  <div class="info-block" style="margin:14px 0 0">
+    <div class="info-grid">
+      <div class="info-field full"><label>Succursale</label><input type="text" id="f-succursale" placeholder="Nom de la succursale"></div>
+      <div class="info-field"><label>Date</label><input type="date" id="f-date"></div>
+      <div class="info-field"><label>Heure</label><input type="time" id="f-heure"></div>
+      <div class="info-field full"><label>Responsable</label><input type="text" id="f-resp" placeholder="Nom du responsable"></div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-1">
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <div class="section-title">Extérieur</div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Vitres propres" data-section="Extérieur">
+      <div class="item-label">Vitres propres</div>
+      <div class="item-hint">Pas de traces, pas de mains, cadre propre</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Affichages droits et bien collés" data-section="Extérieur">
+      <div class="item-label">Affichages droits et bien collés</div>
+      <div class="item-hint">Vitres, porte d'entrée — pas de coins décollés</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Pas de déchets au sol" data-section="Extérieur">
+      <div class="item-label">Pas de déchets au sol</div>
+      <div class="item-hint">Pas de mégots, balai si besoin, déneiger si nécessaire</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Restaurant accueillant et lumières allumées" data-section="Extérieur">
+      <div class="item-label">Restaurant accueillant et lumières allumées</div>
+      <div class="item-hint">Enseigne allumée, éclairage extérieur fonctionnel</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Affichage extérieur en place" data-section="Extérieur">
+      <div class="item-label">Affichage extérieur en place</div>
+      <div class="item-hint">Sandwich du moment, pizza du moment, ardoise…</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-2">
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <div class="section-title">Entrée</div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Ambiance accueillante et chaleureuse" data-section="Entrée">
+      <div class="item-label">Ambiance accueillante et chaleureuse</div>
+      <div class="item-hint">Si j'étais client, est-ce que je me sentirais accueilli ?</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Accueil par un employé" data-section="Entrée">
+      <div class="item-label">Accueil par un employé</div>
+      <div class="item-hint">Employé visible au comptoir, sourire, bonjour, contact visuel</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-3">
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <div class="section-title">Tour de salle</div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Tables et chaises bien rangées" data-section="Tour de salle">
+      <div class="item-label">Tables et chaises bien rangées</div>
+      <div class="item-hint">Chaises sous la table, alignées</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Pieds de chaises et de tables propres" data-section="Tour de salle">
+      <div class="item-label">Pieds de chaises et de tables propres</div>
+      <div class="item-hint">Pas de poussière, pas de traces</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Huile piquante sur les tables" data-section="Tour de salle">
+      <div class="item-label">Huile piquante sur les tables</div>
+      <div class="item-hint">Bouteilles propres et remplies</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Sol propre" data-section="Tour de salle">
+      <div class="item-label">Sol propre</div>
+      <div class="item-hint">Balai et mop fait</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Épicerie bien rangée" data-section="Tour de salle">
+      <div class="item-label">Épicerie bien rangée</div>
+      <div class="item-hint">Le cas échéant</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Frigo boissons bien rempli et rangé" data-section="Tour de salle">
+      <div class="item-label">Frigo boissons bien rempli et rangé</div>
+      <div class="item-hint">Le cas échéant</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Boîtes à pizza bien rangées" data-section="Tour de salle">
+      <div class="item-label">Boîtes à pizza bien rangées</div>
+      <div class="item-hint">Logo Fugazzi visible, numéros de téléphone apparents</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Poubelles vides et propres" data-section="Tour de salle">
+      <div class="item-label">Poubelles vides et propres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Comptoir allumé" data-section="Tour de salle">
+      <div class="item-label">Comptoir allumé</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Cadres droits et sans poussière" data-section="Tour de salle">
+      <div class="item-label">Cadres droits et sans poussière</div>
+      <div class="item-hint">Photos de pizza</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Derrière et dessous tout déplacé et nettoyé" data-section="Tour de salle">
+      <div class="item-label">Derrière et dessous tout déplacé et nettoyé</div>
+      <div class="item-hint">Tables, chaises, poubelles, frigo — tapis, plinthes et murs inclus</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-4">
+  <div class="section-header">
+    <div class="section-number">4</div>
+    <div class="section-title">Comptoir</div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Comptoir propre, rangé et accueillant" data-section="Comptoir">
+      <div class="item-label">Comptoir propre, rangé et accueillant</div>
+      <div class="item-hint">Rien qui dépasse, pas de poussière — visible côté client</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Tous les items vérifiés et actifs sur les tablettes" data-section="Comptoir">
+      <div class="item-label">Tous les items vérifiés et actifs sur les tablettes</div>
+      <div class="item-hint">Tous les items sont actifs sur DoorDash, Uber Eats et Deliverect</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Frigos remplis, rangés et datés" data-section="Comptoir">
+      <div class="item-label">Frigos remplis, rangés et datés</div>
+      <div class="item-hint">Sauces, salades, gâteaux — dates bien inscrites</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Frigos propres" data-section="Comptoir">
+      <div class="item-label">Frigos propres</div>
+      <div class="item-hint">Joints, parois intérieures, poignées</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Dessous du réchaud à pizza propre et organisé" data-section="Comptoir">
+      <div class="item-label">Dessous du réchaud à pizza propre et organisé</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Stock suffisant et rangé" data-section="Comptoir">
+      <div class="item-label">Stock suffisant et rangé</div>
+      <div class="item-hint">Boîtes à pizza, sacs en papier, agrafes, feutres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Derrière et dessous tout déplacé et nettoyé" data-section="Comptoir">
+      <div class="item-label">Derrière et dessous tout déplacé et nettoyé</div>
+      <div class="item-hint">Frigos, table de préparation — plinthes et murs inclus</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Serviettes et huile piquante disponibles au comptoir" data-section="Comptoir">
+      <div class="item-label">Serviettes et huile piquante disponibles au comptoir</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Grilles d'aération des frigos propres" data-section="Comptoir">
+      <div class="item-label">Grilles d'aération des frigos propres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-5">
+  <div class="section-header">
+    <div class="section-number">5</div>
+    <div class="section-title">Cuisine</div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Table de préparation pizza propre et rangée" data-section="Cuisine">
+      <div class="item-label">Table de préparation pizza propre et rangée</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Couteaux en place et identifiés" data-section="Cuisine">
+      <div class="item-label">Couteaux en place et identifiés</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Cuillères de pesée en place" data-section="Cuisine">
+      <div class="item-label">Cuillères de pesée en place</div>
+      <div class="item-hint">Pizzas et/ou sandwichs</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Préparations en place et datées" data-section="Cuisine">
+      <div class="item-label">Préparations en place et datées</div>
+      <div class="item-hint">Beurre à l'ail, huile, etc.</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Stock de boîtes à pizza suffisant" data-section="Cuisine">
+      <div class="item-label">Stock de boîtes à pizza suffisant</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Frigo de préparation propre, daté et rempli" data-section="Cuisine">
+      <div class="item-label">Frigo de préparation propre, daté et rempli</div>
+      <div class="item-hint">Joints et parois</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Pâte sortie minimum 30 minutes avant" data-section="Cuisine">
+      <div class="item-label">Pâte sortie minimum 30 minutes avant</div>
+      <div class="item-hint">Farine disponible, poste propre et prêt</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Vaisselle propre, bien rangée et retournée" data-section="Cuisine">
+      <div class="item-label">Vaisselle propre, bien rangée et retournée</div>
+      <div class="item-hint">Éviter eau stagnante</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Lave-vaisselle propre à l'intérieur" data-section="Cuisine">
+      <div class="item-label">Lave-vaisselle propre à l'intérieur</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Dessous des éviers propres et produits remplis" data-section="Cuisine">
+      <div class="item-label">Dessous des éviers propres et produits remplis</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Bacs propres et sans aliments" data-section="Cuisine">
+      <div class="item-label">Bacs propres et sans aliments</div>
+      <div class="item-hint">Éviter contamination croisée</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Lave-mains équipé" data-section="Cuisine">
+      <div class="item-label">Lave-mains équipé</div>
+      <div class="item-hint">Savon, papier, eau chaude, affiche lavage des mains</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Rotations faites, tout daté et identifié" data-section="Cuisine">
+      <div class="item-label">Rotations faites, tout daté et identifié</div>
+      <div class="item-hint">Frigo de préparation et frigo de stock</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Four à température, propre et fonctionnel" data-section="Cuisine">
+      <div class="item-label">Four à température, propre et fonctionnel</div>
+      <div class="item-hint">Nettoyage mensuel vérifié, sans poussière ni farine</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Plinthes, murs, dessous et derrière tout nettoyé en profondeur" data-section="Cuisine">
+      <div class="item-label">Plinthes, murs, dessous et derrière tout nettoyé en profondeur</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Intérieurs et joints de tous les frigos propres" data-section="Cuisine">
+      <div class="item-label">Intérieurs et joints de tous les frigos propres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Grilles d'aération de tous les frigos propres" data-section="Cuisine">
+      <div class="item-label">Grilles d'aération de tous les frigos propres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-6">
+  <div class="section-header">
+    <div class="section-number">6</div>
+    <div class="section-title">Chambre froide et stocks secs</div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Chambre froide propre" data-section="Chambre froide et stocks secs">
+      <div class="item-label">Chambre froide propre</div>
+      <div class="item-hint">Murs et plinthes propres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Rotations faites et aucune date dépassée" data-section="Chambre froide et stocks secs">
+      <div class="item-label">Rotations faites et aucune date dépassée</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Stock suffisant en chambre froide" data-section="Chambre froide et stocks secs">
+      <div class="item-label">Stock suffisant en chambre froide</div>
+      <div class="item-hint">Le cas échéant</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Stocks secs — rotations faites" data-section="Chambre froide et stocks secs">
+      <div class="item-label">Stocks secs — rotations faites</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Murs et plinthes de la réserve propres" data-section="Chambre froide et stocks secs">
+      <div class="item-label">Murs et plinthes de la réserve propres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Mop propre et bien accrochée" data-section="Chambre froide et stocks secs">
+      <div class="item-label">Mop propre et bien accrochée</div>
+      <div class="item-hint">Pas d'eau stagnante</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Stock suffisant en réserve" data-section="Chambre froide et stocks secs">
+      <div class="item-label">Stock suffisant en réserve</div>
+      <div class="item-hint">Boissons, sacs, filets à barbe et à cheveux</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Rien ne touche au sol" data-section="Chambre froide et stocks secs">
+      <div class="item-label">Rien ne touche au sol</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-7">
+  <div class="section-header">
+    <div class="section-number">7</div>
+    <div class="section-title">Couloir</div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Couloir propre et exempt de déchets" data-section="Couloir">
+      <div class="item-label">Couloir propre et exempt de déchets</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Murs et plinthes propres" data-section="Couloir">
+      <div class="item-label">Murs et plinthes propres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Aucun bac dans le couloir" data-section="Couloir">
+      <div class="item-label">Aucun bac dans le couloir</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="reminder-block">
+      <span class="reminder-icon">🗑️</span>
+      <div><strong>Rappel — Sortir les bacs pour le ramassage :</strong><br>Dimanche soir · Mardi soir · Jeudi soir</div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-8">
+  <div class="section-header">
+    <div class="section-number">8</div>
+    <div class="section-title">Toilettes</div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Papier, savon et eau chaude disponibles" data-section="Toilettes">
+      <div class="item-label">Papier, savon et eau chaude disponibles</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Lavabo propre" data-section="Toilettes">
+      <div class="item-label">Lavabo propre</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Miroirs propres et sans traces" data-section="Toilettes">
+      <div class="item-label">Miroirs propres et sans traces</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Murs et plinthes propres" data-section="Toilettes">
+      <div class="item-label">Murs et plinthes propres</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Toilettes propres" data-section="Toilettes">
+      <div class="item-label">Toilettes propres</div>
+      <div class="item-hint">Dessous, derrière et intérieur de la cuvette</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Produits de nettoyage disponibles" data-section="Toilettes">
+      <div class="item-label">Produits de nettoyage disponibles</div>
+      <div class="item-hint">Gants, produits, etc.</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-9">
+  <div class="section-header">
+    <div class="section-number">9</div>
+    <div class="section-title">Bureau<span class="section-optional"> (le cas échéant)</span></div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Bureau propre et rangé" data-section="Bureau">
+      <div class="item-label">Bureau propre et rangé</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-10">
+  <div class="section-header">
+    <div class="section-number">10</div>
+    <div class="section-title">Extérieur arrière<span class="section-optional"> (le cas échéant)</span></div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Pas de déchets à l'extérieur arrière" data-section="Extérieur arrière">
+      <div class="item-label">Pas de déchets à l'extérieur arrière</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Portes bien fermées" data-section="Extérieur arrière">
+      <div class="item-label">Portes bien fermées</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Poubelles en place, fermées et déneigées si nécessaire" data-section="Extérieur arrière">
+      <div class="item-label">Poubelles en place, fermées et déneigées si nécessaire</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section" id="sec-11">
+  <div class="section-header">
+    <div class="section-number">11</div>
+    <div class="section-title">Sous-sol<span class="section-optional"> (le cas échéant)</span></div>
+  </div>
+  <div class="section-body">
+    <div class="check-item" data-label="Sol propre et rien par terre" data-section="Sous-sol">
+      <div class="item-label">Sol propre et rien par terre</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+    <div class="check-item" data-label="Rangé et organisé" data-section="Sous-sol">
+      <div class="item-label">Rangé et organisé</div>
+      <div class="check-row">
+        <button class="btn-check conforme" onclick="toggle(this)">✓ Conforme</button>
+        <button class="btn-check non-conforme" onclick="toggle(this)">✗ Non conforme</button>
+      </div>
+      <div class="nc-extras">
+        <input type="text" placeholder="Commentaire…">
+        <label class="btn-photo">📷 Photo<input type="file" accept="image/*" capture="environment" onchange="addPhoto(this)"></label>
+        <div class="photo-previews"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- SCORE -->
+<div id="scoreBlock"><div id="scorePct"></div><div id="scoreMsg"></div></div>
+
+<!-- PLAN -->
+
+<div class="plan-section" id="planSection" style="display:none">
+  <div class="section-header">
+    <div class="section-number">📋</div>
+    <div class="section-title">Plan d'action</div>
+  </div>
+  <div class="section-body">
+    <p style="font-size:12px;font-weight:800;color:#008C82;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Actions à entreprendre</p>
+    <textarea id="planAction" placeholder="Décris les actions correctives à mettre en place…"></textarea>
+  </div>
+</div>
+
+<!-- ACTION BUTTONS -->
+
+<div class="action-btns" id="actionBtns" style="display:none">
+  <button class="btn-email" onclick="openEmailModal()">📧 Envoyer le rapport</button>
+</div>
+
+<!-- NAV BUTTONS -->
+
+<div class="nav-btns" id="navBtns">
+  <button class="btn-prev" id="btnPrev" onclick="prevStep()" disabled>← Retour</button>
+  <button class="btn-next" id="btnNext" onclick="nextStep()">Commencer →</button>
+</div>
+
+<!-- EMAIL MODAL -->
+
+<div class="modal-overlay" id="emailModal">
+  <div class="modal">
+    <h2>Envoyer le rapport</h2>
+    <p class="modal-sub">Rapport complet — copie dans ton presse-papier</p>
+    <div class="recap-box" id="recapBox"></div>
+    <label>Envoyer à</label>
+    <input type="email" id="email-to" value="fugazzipresto@barroco.ca">
+    <label>Copie (CC) — optionnel</label>
+    <input type="email" id="email-cc" placeholder="cc@email.com">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeEmailModal()">Annuler</button>
+      <button class="btn-send" onclick="sendEmail()">📋 Copier &amp; Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── INIT ──────────────────────────────────────────────────
+var cur = 0;
+var TOTAL_STEPS = 13; // 0=info, 1-11=sections, 12=recap
+var n = new Date();
+document.getElementById('f-date').value = n.toISOString().split('T')[0];
+document.getElementById('f-heure').value = n.toTimeString().slice(0,5);
+
+// Build step dots
+var si = document.getElementById('stepIndicator');
+for(var i=0;i<=12;i++){
+  var dot = document.createElement('div');
+  dot.className = 'step-dot' + (i===0?' active':'');
+  dot.id = 'dot-'+i;
+  si.appendChild(dot);
+}
+var sl = document.createElement('span');
+sl.className = 'step-label';
+sl.id = 'stepLabel';
+sl.textContent = 'Infos';
+si.appendChild(sl);
+
+// ── NAVIGATION ────────────────────────────────────────────
+function goStep(idx){
+  // Hide all
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('visible')});
+  document.getElementById('scoreBlock').style.display='none';
+  document.getElementById('planSection').style.display='none';
+  document.getElementById('actionBtns').style.display='none';
+
+  cur = idx;
+
+  // Update dots
+  for(var i=0;i<=12;i++){
+    var d=document.getElementById('dot-'+i);
+    if(!d)continue;
+    d.className='step-dot'+(i===cur?' active':i<cur?' done':'');
+  }
+
+  // Section labels
+  var labels=['Infos','Extérieur','Entrée','Tour de salle','Comptoir','Cuisine','Ch. Froide','Couloir','Toilettes','Bureau','Ext. Arrière','Sous-sol','Récapitulatif'];
+  document.getElementById('stepLabel').textContent = labels[cur] || '';
+
+  if(idx === 0){
+    document.getElementById('sec-0').classList.add('visible');
+  } else if(idx >= 1 && idx <= 11){
+    document.getElementById('sec-'+idx).classList.add('visible');
+    addSectionProgress(idx);
+  } else if(idx === 12){
+    document.getElementById('scoreBlock').style.display='block';
+    document.getElementById('planSection').style.display='block';
+    document.getElementById('actionBtns').style.display='flex';
+    updateScore();
+  }
+
+  updateNavBtns();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function addSectionProgress(secId){
+  var sec = document.getElementById('sec-'+secId);
+  if(!sec) return;
+  var existing = sec.querySelector('.section-progress');
+  if(existing) existing.remove();
+  var items = sec.querySelectorAll('.check-item');
+  var done = [].filter.call(items, function(i){return i.querySelector('.active')}).length;
+  var div = document.createElement('div');
+  div.className = 'section-progress';
+  div.textContent = done + ' / ' + items.length + ' vérifiés';
+  sec.insertBefore(div, sec.querySelector('.section-body'));
+}
+
+function updateNavBtns(){
+  var prev=document.getElementById('btnPrev');
+  var next=document.getElementById('btnNext');
+  prev.disabled = cur===0;
+
+  if(cur===0){
+    next.textContent='Commencer →';
+    next.classList.remove('yellow');
+  } else if(cur===11){
+    next.textContent='✅ Voir le résumé';
+    next.classList.add('yellow');
+  } else if(cur===12){
+    document.getElementById('navBtns').style.display='none';
+    return;
+  } else {
+    next.textContent='Suivant →';
+    next.classList.remove('yellow');
+  }
+  document.getElementById('navBtns').style.display='flex';
+}
+
+function nextStep(){ if(cur<12) goStep(cur+1); }
+function prevStep(){ if(cur>0) goStep(cur-1); }
+
+// ── TOGGLE ────────────────────────────────────────────────
+function toggle(btn){
+  var row=btn.closest('.check-row'),item=btn.closest('.check-item'),extras=item.querySelector('.nc-extras');
+  var isNC=btn.classList.contains('non-conforme'),wasActive=btn.classList.contains('active');
+  row.querySelectorAll('.btn-check').forEach(function(b){b.classList.remove('active')});
+  if(!wasActive)btn.classList.add('active');
+  extras.classList.toggle('visible',!wasActive&&isNC);
+  if(wasActive||!isNC)extras.querySelectorAll('input[type=text]').forEach(function(i){i.value=''});
+  updateProgress();
+  addSectionProgress(cur);
+}
+
+// ── SCORE & PROGRESS ──────────────────────────────────────
+function getScore(){
+  var items=document.querySelectorAll('.check-item'),c=0,nc=0;
+  items.forEach(function(item){
+    if(item.querySelector('.conforme.active'))c++;
+    else if(item.querySelector('.non-conforme.active'))nc++;
+  });
+  var t=items.length,v=c+nc,pct=v>0?Math.round(c/v*100):null;
+  return{pct:pct,c:c,nc:nc,t:t,v:v};
+}
+
+function updateProgress(){
+  var s=getScore(),pct=s.t>0?Math.round(s.v/s.t*100):0;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressLabel').textContent=s.v+' / '+s.t+' points vérifiés';
+}
+
+function updateScore(){
+  var s=getScore();
+  var sb=document.getElementById('scoreBlock'),sp=document.getElementById('scorePct'),sm=document.getElementById('scoreMsg');
+  if(s.pct===null){
+    sb.style.background='#F4F4F4';sp.style.color='#888';sm.style.color='#888';
+    sp.textContent='—';sm.textContent='Aucun point vérifié.';return;
+  }
+  var suf=s.nc>0?'\n'+s.nc+' point'+(s.nc>1?'s':'')+' non conforme'+(s.nc>1?'s':''):'';
+  if(s.pct>=90){
+    sb.style.background='#D4EDDA';sp.style.color='#155724';sm.style.color='#155724';
+    sp.textContent=s.pct+'%';
+    sm.textContent='🟢 Excellent — Bravo, vous répondez au standard Fugazzi !'+(suf?'\n'+suf.trim():'');
+  } else if(s.pct>=80){
+    sb.style.background='#FFF3CD';sp.style.color='#856404';sm.style.color='#856404';
+    sp.textContent=s.pct+'%';
+    sm.textContent='🟡 Bien — Quelques points à corriger, on est sur le bon chemin.'+(suf?'\n'+suf.trim():'');
+  } else if(s.pct>=60){
+    sb.style.background='#FFE5CC';sp.style.color='#C05000';sm.style.color='#C05000';
+    sp.textContent=s.pct+'%';
+    sm.textContent="🟠 Plan d'action requis aujourd'hui — Envoyer à Kahena."+(suf?'\n'+suf.trim():'');
+  } else {
+    sb.style.background='#F8D7DA';sp.style.color='#721c24';sm.style.color='#721c24';
+    sp.textContent=s.pct+'%';
+    sm.textContent='🔴 Critique — Appel obligatoire avec Kahena.'+(suf?'\n'+suf.trim():'');
+  }
+}
+
+// ── PHOTO ─────────────────────────────────────────────────
+function addPhoto(input){
+  var previews=input.closest('.check-item').querySelector('.photo-previews');
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var thumb=document.createElement('div');thumb.className='photo-thumb';
+    thumb.innerHTML='<img src="'+e.target.result+'"><button class="del-photo" onclick="this.parentElement.remove()">✕</button>';
+    previews.appendChild(thumb);
+  };
+  reader.readAsDataURL(file);input.value='';
+}
+
+// ── REPORT ────────────────────────────────────────────────
+function buildReport(){
+  var date=document.getElementById('f-date').value,heure=document.getElementById('f-heure').value;
+  var resp=document.getElementById('f-resp').value||'Non spécifié';
+  var suc=document.getElementById('f-succursale').value||'Non spécifiée';
+  var s=getScore();
+  var sep='==================================================';
+  var scoreText = s.pct===null ? '—' : s.pct+'% ('+s.c+'/'+s.t+' conformes)';
+  var body='CHEMIN DE CONTRÔLE — Fugazzi Pizza Presto\n';
+  body+='Succursale: '+suc+'\n';
+  body+='Date: '+date+' | Heure: '+heure+' | Responsable: '+resp+'\n';
+  body+='Score: '+scoreText+'\n'+sep+'\n';
+  var curSec='';
+  document.querySelectorAll('.check-item').forEach(function(item){
+    var sec=item.getAttribute('data-section'),lbl=item.getAttribute('data-label');
+    if(sec!==curSec){curSec=sec;body+='\n--- '+sec.toUpperCase()+' ---\n';}
+    var ok=item.querySelector('.conforme.active'),nc=item.querySelector('.non-conforme.active');
+    var cmt=item.querySelector('.nc-extras input[type=text]')?item.querySelector('.nc-extras input[type=text]').value:'';
+    body+=lbl+': '+(ok?'✓ Conforme':nc?'✗ Non conforme':'— Non vérifié')+(cmt?' → '+cmt:'')+'\n';
+  });
+  var plan=document.getElementById('planAction').value;
+  body+='\n'+sep+'\nPLAN D\'ACTION\n'+(plan||"(Aucun plan d'action saisi)");
+  if(s.pct!==null&&s.pct<90){
+    body+='\n\n';
+    if(s.pct>=80)body+='⚠️ Points à corriger le jour même.\n';
+    else if(s.pct>=60)body+="🟠 Plan d'action + appel de suivi avec Kahena obligatoire.\n";
+    else body+='🔴 CRITIQUE — Intervention immédiate. Appel avec Kahena obligatoire.\n';
+  }
+  body+='\n'+sep+'\nNote: les photos doivent être jointes manuellement.';
+  return body;
+}
+
+// ── EMAIL ─────────────────────────────────────────────────
+function openEmailModal(){
+  document.getElementById('recapBox').textContent=buildReport();
+  document.getElementById('emailModal').classList.add('open');
+}
+function closeEmailModal(){document.getElementById('emailModal').classList.remove('open');}
+
+function sendEmail(){
+  var to=document.getElementById('email-to').value;
+  var body=buildReport();
+  function doConfirm(){
+    closeEmailModal();
+    var ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-end;justify-content:center';
+    ov.innerHTML='<div style="background:#fff;border-radius:20px 20px 0 0;padding:28px 24px 48px;width:100%;max-width:600px;text-align:center">'+
+      '<div style="font-size:48px;margin-bottom:12px">✅</div>'+
+      '<h2 style="font-family:\'Black Han Sans\',sans-serif;font-size:18px;color:#1A1A1A;margin-bottom:10px">RAPPORT COPIÉ !</h2>'+
+      '<p style="font-size:13px;color:#555;font-family:\'Nunito\',sans-serif;font-weight:700;margin-bottom:16px">Ouvre ton appli courriel → Nouveau message → Appui long → Coller</p>'+
+      '<div style="background:#E0F7F5;border-radius:10px;padding:14px;margin-bottom:20px;text-align:left">'+
+      '<p style="font-size:11px;font-weight:800;color:#008C82;font-family:\'Nunito\',sans-serif;text-transform:uppercase;margin-bottom:4px">Envoyer à :</p>'+
+      '<p style="font-size:15px;font-weight:800;color:#1A1A1A;font-family:\'Nunito\',sans-serif">'+to+'</p></div>'+
+      '<button onclick="this.closest(\'[style]\').remove()" style="background:#00B5A8;color:#fff;border:none;border-radius:12px;padding:15px 32px;font-family:\'Black Han Sans\',sans-serif;font-size:15px;cursor:pointer;width:100%">OK COMPRIS</button></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(body).then(doConfirm).catch(function(){
+      var ta=document.createElement('textarea');ta.value=body;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);ta.focus();ta.select();
+      try{document.execCommand('copy');doConfirm();}catch(e){alert('Envoie à : '+to);}
+      document.body.removeChild(ta);
+    });
+  } else {
+    var ta=document.createElement('textarea');ta.value=body;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');doConfirm();}catch(e){alert('Envoie à : '+to);}
+    document.body.removeChild(ta);
+  }
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},3000);
+}
+
+document.getElementById('emailModal').addEventListener('click',function(e){if(e.target===this)closeEmailModal();});
+
+// INIT
+goStep(0);
+updateProgress();
+</script>
+
+</body>
+</html>
